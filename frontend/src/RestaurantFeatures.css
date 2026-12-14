@@ -1,0 +1,766 @@
+.restaurant-discovery {
+  min-height: 65vh;
+  background: var(--green-light);
+}
+
+.restaurant-discovery > .page-intro {
+  margin-bottom: 30px;
+}
+
+.restaurant-discovery > .page-intro .button {
+  margin-top: 20px;
+}
+
+.restaurant-location-message {
+  margin: 12px 0 0;
+  color: var(--green);
+  font-size: 14px;
+}
+
+.restaurant-map-attribution-note {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.restaurant-map {
+  width: 100%;
+  height: min(58vh, 570px);
+  min-height: 340px;
+  margin-bottom: 28px;
+  border: 1px solid rgba(22, 75, 50, 0.18);
+  border-radius: 8px;
+  background: var(--green-light);
+  z-index: 0;
+}
+
+.restaurant-map .leaflet-popup-content-wrapper,
+.restaurant-map .leaflet-popup-tip {
+  background: var(--cream);
+  color: var(--green-deep);
+}
+
+.restaurant-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px;
+}
+
+.restaurant-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 245px;
+  padding: 22px;
+  border: 1px solid rgba(22, 75, 50, 0.16);
+  border-radius: 7px;
+  background: var(--cream);
+  box-shadow: 0 8px 24px rgba(16, 59, 40, 0.06);
+}
+
+.restaurant-card.is-selected {
+  border-color: var(--red);
+  box-shadow: 0 8px 24px rgba(223, 59, 46, 0.12);
+}
+
+.restaurant-card-select {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.restaurant-card-select .eyebrow {
+  font-size: 10px;
+}
+
+.restaurant-card h2 {
+  margin: 11px 0 7px;
+  color: var(--green);
+  font-family: var(--serif);
+  font-size: 25px;
+}
+
+.restaurant-card > p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.restaurant-card .restaurant-hours {
+  color: var(--green-deep);
+  font-weight: 700;
+}
+
+.restaurant-contact-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.restaurant-contact-list span {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.restaurant-contact-list a {
+  color: var(--green-deep);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.restaurant-card .restaurant-distance {
+  color: var(--red-dark);
+  font-weight: 700;
+}
+
+.restaurant-card .restaurant-special-closures {
+  margin: 11px 0;
+  font-size: 12px;
+}
+
+.restaurant-card > .button {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 10px 15px;
+}
+
+.restaurant-empty {
+  padding: 35px;
+  border: 1px dashed rgba(22, 75, 50, 0.35);
+  border-radius: 7px;
+  background: var(--cream);
+  text-align: center;
+}
+
+.restaurant-empty h2 {
+  margin: 0 0 8px;
+  color: var(--green);
+  font-family: var(--serif);
+}
+
+.restaurant-empty p,
+.restaurant-page-error {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.restaurant-page-error {
+  padding: 14px;
+  border-left: 3px solid var(--red);
+  background: #fff0e8;
+}
+
+.reservation-fields .restaurant-field-hint {
+  color: rgba(255, 250, 240, 0.75);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.reservation-fields .restaurant-field-hint a {
+  color: var(--yellow);
+  text-underline-offset: 2px;
+}
+
+.reservation-fields .reservation-account-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--yellow);
+  font-size: 12px;
+}
+
+.restaurant-field-error {
+  color: #ffb8a8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.restaurant-closed-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px;
+  border-left: 3px solid var(--red);
+  background: rgba(255, 250, 240, 0.1);
+  color: var(--cream);
+  font-size: 13px;
+}
+
+.restaurant-owner-page .panel-page-heading {
+  max-width: 760px;
+}
+
+.restaurant-owner-form {
+  display: grid;
+  gap: 22px;
+  max-width: 900px;
+  padding: 26px;
+  border: 1px solid rgba(22, 75, 50, 0.15);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.restaurant-owner-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.restaurant-owner-fields label,
+.restaurant-hours-row > label,
+.restaurant-closures-field {
+  display: grid;
+  gap: 7px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.restaurant-owner-fields .restaurant-owner-wide {
+  grid-column: 1 / -1;
+}
+
+.restaurant-owner-fields .restaurant-address-field {
+  position: relative;
+}
+
+.restaurant-address-suggestions {
+  position: absolute;
+  z-index: 1001;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border: 1px solid rgba(22, 75, 50, 0.25);
+  border-radius: 0 0 6px 6px;
+  background: var(--cream);
+  box-shadow: 0 8px 18px rgba(16, 59, 40, 0.14);
+}
+
+.restaurant-address-suggestions > p {
+  margin: 0;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.restaurant-address-suggestions ul {
+  max-height: 250px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.restaurant-address-suggestions li + li {
+  border-top: 1px solid rgba(22, 75, 50, 0.1);
+}
+
+.restaurant-address-suggestions li button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--green-deep);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.restaurant-address-suggestions li button:hover,
+.restaurant-address-suggestions li button:focus-visible {
+  outline: 0;
+  background: var(--green-light);
+  color: var(--green);
+}
+
+.restaurant-address-suggestions li button > span:first-child {
+  flex: 0 0 auto;
+  color: var(--red);
+  font-size: 18px;
+}
+
+.restaurant-address-suggestions li button > span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.restaurant-owner-form input:not([type='checkbox']),
+.restaurant-owner-form select,
+.restaurant-owner-form textarea {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 11px;
+  border: 1px solid rgba(22, 75, 50, 0.3);
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--green-deep);
+  font: inherit;
+}
+
+.restaurant-owner-form input[aria-invalid='true'],
+.restaurant-owner-form select[aria-invalid='true'],
+.restaurant-owner-form textarea[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.restaurant-owner-form .restaurant-field-error {
+  color: var(--red-dark);
+}
+
+.restaurant-owner-form textarea {
+  resize: vertical;
+}
+
+.restaurant-owner-form input:disabled,
+.restaurant-owner-form select:disabled {
+  background: var(--green-light);
+  color: var(--green);
+}
+
+.restaurant-owner-form h2 {
+  margin: 0;
+  color: var(--green);
+  font-family: var(--serif);
+  font-size: 27px;
+}
+
+.restaurant-hours-editor {
+  display: grid;
+  gap: 9px;
+}
+
+.restaurant-hours-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(95px, 0.8fr) repeat(2, minmax(120px, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(22, 75, 50, 0.12);
+  border-radius: 5px;
+  background: var(--cream);
+}
+
+.restaurant-hours-row > strong {
+  padding-bottom: 11px;
+  color: var(--green-deep);
+  font-size: 14px;
+}
+
+.restaurant-hours-row > label {
+  font-size: 11px;
+}
+
+.restaurant-hours-row .restaurant-closed-toggle {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.restaurant-closed-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+
+.restaurant-phone-fields {
+  display: grid;
+  grid-template-columns: minmax(125px, 0fr) minmax(0, 1.2fr);
+  /* grid-template-columns: minmax(125px, 0.85fr) minmax(0, 1.2fr); */
+  gap: 7px;
+}
+
+.restaurant-phone-fields select,
+.restaurant-phone-fields input {
+  min-width: 0;
+}
+
+.restaurant-location-preview {
+  display: grid;
+  gap: 8px;
+  max-width: 900px;
+}
+
+.restaurant-location-preview > div:first-child {
+  display: grid;
+  gap: 3px;
+  color: var(--green);
+}
+
+.restaurant-location-preview > div:first-child strong {
+  font-size: 14px;
+}
+
+.restaurant-location-preview > div:first-child span,
+.restaurant-location-preview > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.restaurant-location-map {
+  width: 100%;
+  height: 260px;
+  border: 1px solid rgba(22, 75, 50, 0.25);
+  border-radius: 6px;
+  background: var(--green-light);
+  z-index: 0;
+}
+
+.restaurant-location-map .leaflet-popup-content-wrapper,
+.restaurant-location-map .leaflet-popup-tip {
+  background: var(--cream);
+  color: var(--green-deep);
+}
+
+.restaurant-location-map .leaflet-div-icon.restaurant-location-marker {
+  border: 0;
+  background: transparent;
+}
+
+.restaurant-location-marker span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 1px 5px rgba(16, 59, 40, 0.4);
+}
+
+.restaurant-location-button {
+  justify-self: start;
+}
+
+.restaurant-location-status,
+.restaurant-chef-hint {
+  max-width: 900px;
+  margin: -12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.restaurant-chef-card {
+  position: relative;
+  min-width: 0;
+  margin: -12px 0 0;
+  padding: 18px;
+  border: 1px solid rgba(22, 75, 50, 0.18);
+  border-radius: 6px;
+  background: var(--green-light);
+}
+
+.restaurant-chef-card legend {
+  padding: 0 7px;
+  color: var(--green);
+  font-weight: 800;
+}
+
+.restaurant-remove-chef {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 5px 8px;
+  border: 1px solid rgba(156, 44, 32, 0.35);
+  border-radius: 5px;
+  background: var(--cream);
+  color: var(--red-dark);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.restaurant-chef-card .restaurant-owner-fields {
+  margin-top: 5px;
+}
+
+.restaurant-upload-hint {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.restaurant-upload-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.restaurant-upload-control {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 9px;
+  border: 1px dashed rgba(22, 75, 50, 0.36);
+  border-radius: 7px;
+  background: var(--cream);
+}
+
+.restaurant-upload-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 5px;
+  background: var(--green);
+  color: var(--cream);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.restaurant-owner-form .restaurant-upload-button {
+  display: inline-flex;
+  justify-content: center;
+  gap: 7px;
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.restaurant-upload-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.restaurant-upload-control:focus-within .restaurant-upload-button {
+  outline: 3px solid rgba(216, 170, 61, 0.65);
+  outline-offset: 2px;
+}
+
+.restaurant-upload-selection {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurant-owner-form .restaurant-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.restaurant-photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.restaurant-photo-item {
+  position: relative;
+  display: grid;
+  width: 104px;
+  height: 88px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(22, 75, 50, 0.18);
+  border-radius: 5px;
+  background: var(--cream);
+}
+
+.restaurant-photo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.restaurant-photo-pending {
+  padding: 0;
+}
+
+.restaurant-photo-item button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid var(--cream);
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--cream);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.restaurant-add-chef {
+  justify-self: start;
+}
+
+.restaurant-closures-field > small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.restaurant-owner-message {
+  margin: 0;
+  padding: 12px;
+  border-left: 3px solid var(--green);
+  background: var(--green-light);
+  color: var(--green-deep);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.restaurant-owner-message.is-error {
+  border-color: var(--red);
+  background: #fff0e8;
+  color: var(--red-dark);
+}
+
+.restaurant-booking-inbox {
+  max-width: 900px;
+  margin-top: 32px;
+}
+
+.restaurant-booking-inbox > h2 {
+  margin: 0 0 14px;
+  color: var(--green);
+  font-family: var(--serif);
+  font-size: 27px;
+}
+
+.restaurant-booking-inbox > p {
+  color: var(--muted);
+}
+
+.restaurant-booking-list {
+  display: grid;
+  gap: 10px;
+}
+
+.restaurant-booking-item {
+  padding: 16px 18px;
+  border: 1px solid rgba(22, 75, 50, 0.15);
+  border-radius: 6px;
+  background: var(--cream);
+}
+
+.restaurant-booking-item > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 16px;
+}
+
+.restaurant-booking-item strong {
+  color: var(--green);
+}
+
+.restaurant-booking-item span,
+.restaurant-booking-item a,
+.restaurant-booking-item p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.restaurant-booking-item p {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+}
+
+.restaurant-weekly-hours {
+  margin: 12px 0;
+  border-top: 1px solid rgba(22, 75, 50, 0.12);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.restaurant-weekly-hours summary {
+  padding: 10px 0;
+  color: var(--green);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.restaurant-weekly-hours ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0 0 11px;
+  padding-left: 18px;
+}
+
+.restaurant-weekly-hours li.is-closed {
+  color: var(--red-dark);
+}
+
+@media (max-width: 680px) {
+  .restaurant-map {
+    height: 420px;
+    min-height: 300px;
+  }
+
+  .restaurant-owner-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .restaurant-owner-fields .restaurant-owner-wide {
+    grid-column: auto;
+  }
+
+  .restaurant-phone-fields {
+    grid-template-columns: minmax(110px, 0fr) minmax(0, 1fr);
+    /* grid-template-columns: minmax(110px, 0.9fr) minmax(0, 1fr); */
+  }
+
+  .restaurant-location-map {
+    height: 220px;
+  }
+
+  .restaurant-hours-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .restaurant-hours-row > strong {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .restaurant-owner-form {
+    padding: 17px;
+  }
+
+  .restaurant-booking-item > div {
+    grid-template-columns: 1fr;
+  }
+}
