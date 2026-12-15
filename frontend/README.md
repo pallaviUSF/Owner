@@ -15,6 +15,19 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
 
+## Code organization
+
+The frontend groups app coordination and API access in `frontend/src/controllers`,
+route metadata in `frontend/src/routes`, access checks in
+`frontend/src/middleware`, domain data helpers in `frontend/src/models`, and
+page components in `frontend/src/views`.
+
+The backend keeps the root `Backend/index.js` as its startup and compatibility
+entry point. Request handling lives in `Backend/src/controllers`, database
+access in `Backend/src/models`, HTTP/CORS setup in `Backend/src/routes`,
+request/session helpers in `Backend/src/middleware`, and response formatting
+in `Backend/src/views`.
+
 ## Run the app and MongoDB-backed API
 
 Use Node.js 22.13 or newer and start MongoDB on `127.0.0.1:27017`. Copy
@@ -40,15 +53,28 @@ In another terminal, start the frontend:
 ```powershell
 cd ..\frontend
 npm install
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Vite proxies `/api` requests to `http://127.0.0.1:3000` by default. To use a
-different API server in development, set `VITE_BACKEND_URL` in `frontend\.env`
-and restart Vite. Verify the backend is running at
-`http://127.0.0.1:3000/api/health`. If health returns 200 but restaurant routes
+The frontend reads `VITE_API_BASE_URL` from `frontend\.env` (locally set to
+`http://localhost:3000`) and sends API and uploaded-media requests directly to
+that backend origin. The shared environment variable names and URL handling
+live in `shared\deploymentConfig.mjs`. Verify the backend is running at
+`http://localhost:3000/api/health`. If health returns 200 but restaurant routes
 such as `/api/restaurants/mine` return 404, an older backend process is serving
 requests; restart it from `Backend` with `npm start`.
+
+For Vercel, add `VITE_API_BASE_URL` to the frontend project's environment
+variables and set it to the backend's public HTTPS origin (for example,
+`https://api.example.com`, without `/api`). Set `CORS_ORIGINS` on the backend
+to the exact frontend origin (for example, `https://owner-one-topaz.vercel.app`)
+and bind the backend to `0.0.0.0`. These values are configured separately in
+Vercel and the backend host; deployments do not share `.env` files. Production
+API builds fail if `VITE_API_BASE_URL` is missing rather than silently calling
+the frontend domain. Cross-origin login uses secure cookies; using frontend
+and API custom domains on the same parent domain is recommended for browsers
+that restrict third-party cookies.
 
 Account, restaurant, table-request, and server-side session data are stored in
 MongoDB database `owner`, in the `users`, `sessions`, `restaurants`, and
@@ -130,9 +156,9 @@ collections; restaurant and menu records keep their image references.
 Chef reviews are stored in the `restaurant_reviews` collection; public chef
 profiles show the latest six reviews and the overall rating.
 
-Set `NODE_ENV=production` when serving the API over HTTPS so session cookies are
-marked `Secure`. Configure the production web server to proxy `/api` to the
-backend and to serve the frontend routes from `index.html`.
+Set `NODE_ENV=production` when serving the API over HTTPS so session cookies use
+`SameSite=None; Secure` for cross-origin requests. Configure the production web
+server to serve the frontend routes from `index.html`.
 Backend tests use a separate temporary database in local MongoDB; set
 `TEST_MONGODB_URI` only if you intend to run them against another MongoDB
 instance.

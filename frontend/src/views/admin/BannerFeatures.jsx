@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { showToast } from './toast.js'
+import { apiFetch, apiUrl } from '../../controllers/apiController.js'
+import { showToast } from '../../toast.js'
 import './BannerFeatures.css'
 
 const supportedMediaTypes = new Set([
@@ -24,8 +25,7 @@ function bannerMediaFileError(file) {
 }
 
 async function apiRequest(path, options = {}) {
-  const response = await fetch(path, {
-    credentials: 'same-origin',
+  const response = await apiFetch(path, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -87,7 +87,7 @@ function BannerMedia({ mediaType, src, alt = '', compact = false }) {
   if (mediaType?.startsWith('video/')) {
     return (
       <video
-        src={src}
+        src={apiUrl(src)}
         controls
         preload={compact ? 'metadata' : 'auto'}
         playsInline
@@ -95,7 +95,7 @@ function BannerMedia({ mediaType, src, alt = '', compact = false }) {
       />
     )
   }
-  return <img src={src} alt={alt} />
+  return <img src={apiUrl(src)} alt={alt} />
 }
 
 function BannerActionIcon({ action }) {

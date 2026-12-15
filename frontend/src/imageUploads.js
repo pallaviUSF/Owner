@@ -1,3 +1,5 @@
+import { apiFetch } from './controllers/apiController.js'
+
 export const maximumImageBytes = 2 * 1024 * 1024
 export const maximumImagesPerProfile = 5
 export const acceptedImageTypes = ['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp']
@@ -25,9 +27,8 @@ function readImageAsBase64(file) {
 export async function uploadImage(file) {
   const validationError = validateImageFile(file)
   if (validationError) throw new Error(validationError)
-  const response = await fetch('/api/images', {
+  const response = await apiFetch('/api/images', {
     method: 'POST',
-    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       fileName: file.name,
@@ -42,9 +43,8 @@ export async function uploadImage(file) {
 
 export async function deleteImage(imageUrl) {
   if (!/^\/api\/images\/[a-f0-9]{24}$/i.test(imageUrl)) return
-  const response = await fetch(imageUrl, {
+  const response = await apiFetch(imageUrl, {
     method: 'DELETE',
-    credentials: 'same-origin',
   })
   if (response.status === 404) return
   const data = await response.json()

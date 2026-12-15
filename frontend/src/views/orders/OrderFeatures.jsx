@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FileImagePreview } from './FileImagePreview.jsx'
-import { deleteImage, uploadImage, validateImageFile, maximumImagesPerProfile } from './imageUploads.js'
-import { showToast } from './toast.js'
+import { FileImagePreview } from '../../FileImagePreview.jsx'
+import { apiFetch, apiUrl } from '../../controllers/apiController.js'
+import { deleteImage, uploadImage, validateImageFile, maximumImagesPerProfile } from '../../imageUploads.js'
+import { showToast } from '../../toast.js'
 import './OrderFeatures.css'
 
 const cuisineDefaults = ['Chinese', 'Italian', 'Punjabi', 'Gujarati', 'Indian', 'Other']
@@ -16,8 +17,7 @@ const currencies = [
 ]
 
 async function apiRequest(path, options = {}) {
-  const response = await fetch(path, {
-    credentials: 'same-origin',
+  const response = await apiFetch(path, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -252,7 +252,7 @@ export function GuestOrderPage() {
                       {(item.imageUrls?.length || item.imageUrl) > 0 && (
                         <div className={`guest-menu-item-gallery${item.imageUrls?.length > 1 ? ' has-multiple' : ''}`}>
                           {(item.imageUrls?.length ? item.imageUrls : [item.imageUrl]).map((imageUrl, index) => (
-                            <img src={imageUrl} alt={`${item.name}${index ? ` photo ${index + 1}` : ''}`} key={imageUrl} loading="lazy" />
+                            <img src={apiUrl(imageUrl)} alt={`${item.name}${index ? ` photo ${index + 1}` : ''}`} key={imageUrl} loading="lazy" />
                           ))}
                         </div>
                       )}
@@ -349,7 +349,7 @@ function MenuItemDetailsDialog({ item, currency, onClose }) {
         <button className="commerce-menu-modal-close" type="button" aria-label="Close menu item details" autoFocus onClick={onClose}>×</button>
         <div className="commerce-item-details-main">
           {imageUrls[0]
-            ? <img className="commerce-item-details-image" src={imageUrls[0]} alt={item.name} />
+            ? <img className="commerce-item-details-image" src={apiUrl(imageUrls[0])} alt={item.name} />
             : <div className="commerce-item-details-placeholder" aria-hidden="true">{item.name.trim().charAt(0).toLocaleUpperCase()}</div>}
           <div className="commerce-item-details-copy">
             <div className="eyebrow"><span /> MENU ITEM DETAILS</div>
@@ -365,7 +365,7 @@ function MenuItemDetailsDialog({ item, currency, onClose }) {
         {imageUrls.length > 1 && (
           <div className="commerce-item-details-gallery" aria-label={`${item.name} photos`}>
             {imageUrls.slice(1).map((imageUrl, index) => (
-              <img src={imageUrl} alt={`${item.name}, photo ${index + 2}`} key={imageUrl} />
+              <img src={apiUrl(imageUrl)} alt={`${item.name}, photo ${index + 2}`} key={imageUrl} />
             ))}
           </div>
         )}
@@ -698,7 +698,7 @@ export function OwnerMenuManager() {
                       <div className="commerce-image-list">
                       {item.imageUrls.map((imageUrl, imageIndex) => (
                         <div className="commerce-image-item" key={imageUrl}>
-                          <img src={imageUrl} alt={`Dish photo ${imageIndex + 1}`} />
+                          <img src={apiUrl(imageUrl)} alt={`Dish photo ${imageIndex + 1}`} />
                           <span className="commerce-image-status">Uploaded</span>
                           <button type="button" aria-label={`Remove dish photo ${imageIndex + 1}`} onClick={() => removeMenuImage(imageIndex, false)}>×</button>
                         </div>
@@ -745,7 +745,7 @@ export function OwnerMenuManager() {
                                 aria-label={`View ${menuItem.name} photo ${imageIndex + 1}`}
                                 onClick={() => setDetailsTarget(menuItem)}
                               >
-                                <img src={imageUrl} alt="" loading="lazy" />
+                                <img src={apiUrl(imageUrl)} alt="" loading="lazy" />
                               </button>
                             )) : <span className="commerce-menu-no-photos">No photos</span>}
                             {menuItemImages.length > 3 && <span className="commerce-menu-photo-count">+{menuItemImages.length - 3}</span>}
@@ -1123,7 +1123,7 @@ export function AdminMenuCatalogPage() {
                 <td>
                   {item.imageUrls.length ? (
                     <div className="admin-menu-photo-cell">
-                      <img src={item.imageUrls[0]} alt="" loading="lazy" />
+                      <img src={apiUrl(item.imageUrls[0])} alt="" loading="lazy" />
                       <span>{item.imageUrls.length} {item.imageUrls.length === 1 ? 'photo' : 'photos'}</span>
                     </div>
                   ) : <span className="admin-menu-no-photos">No photos</span>}
@@ -1152,7 +1152,7 @@ export function AdminMenuCatalogPage() {
             <button className="commerce-menu-detail-close" type="button" aria-label="Close menu item details" onClick={() => setViewingItem(null)}>×</button>
             <div className="commerce-menu-detail-media">
               {viewingImages.length ? (
-                <img src={viewingImages[viewingItem.imageIndex]} alt={`${viewingItem.name} photo ${viewingItem.imageIndex + 1}`} />
+                <img src={apiUrl(viewingImages[viewingItem.imageIndex])} alt={`${viewingItem.name} photo ${viewingItem.imageIndex + 1}`} />
               ) : <div className="admin-menu-detail-no-photo">No photos uploaded</div>}
               {viewingImages.length > 1 && (
                 <div className="commerce-menu-detail-controls">

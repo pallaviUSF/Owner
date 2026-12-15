@@ -3,6 +3,14 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { MongoClient } from 'mongodb'
 import { createAuthServer, seedAdminAccount, seedDefaultBanners } from './index.js'
+import {
+  apiBaseUrlVariable,
+  buildApiUrl,
+  corsOriginsVariable,
+  getApiBaseUrl,
+  getCorsOrigins,
+  localApiBaseUrl,
+} from '../shared/deploymentConfig.mjs'
 
 const mongoUri = process.env.TEST_MONGODB_URI ?? 'mongodb://127.0.0.1:27017'
 
@@ -20,8 +28,9 @@ async function dropTestDatabase(databaseName) {
   }
 }
 
-async function withServer(run, databaseName = createTestDatabaseName(), { cleanup = true } = {}) {
-  const server = await createAuthServer({ mongoUri, databaseName })
+async function withServer(run, databaseName = createTestDatabaseName(), options = {}) {
+  const { cleanup = true, ...serverOptions } = options
+  const server = await createAuthServer({ mongoUri, databaseName, ...serverOptions })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
   const baseUrl = `http://127.0.0.1:${address.port}`
@@ -59,6 +68,22 @@ function dateAfterDays(days) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
+test('shared deployment configuration resolves frontend API URLs and backend CORS origins', () => {
+  assert.equal(getApiBaseUrl({ DEV: true }), localApiBaseUrl)
+  assert.equal(
+    buildApiUrl('/api/restaurants', { [apiBaseUrlVariable]: 'https://api.example.com/' }),
+    'https://api.example.com/api/restaurants',
+  )
+  assert.equal(
+    buildApiUrl('https://cdn.example.com/image.jpg', { [apiBaseUrlVariable]: 'https://api.example.com' }),
+    'https://cdn.example.com/image.jpg',
+  )
+  assert.deepEqual(
+    getCorsOrigins({ [corsOriginsVariable]: 'https://owner.example.com, https://preview.example.com' }),
+    ['https://owner.example.com', 'https://preview.example.com'],
+  )
+})
+
 test('health route confirms the backend URL is reachable', async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/health`)
@@ -66,6 +91,55 @@ test('health route confirms the backend URL is reachable', async () => {
     assert.equal(response.status, 200)
     assert.deepEqual(await response.json(), { status: 'ok' })
   })
+})
+
+test('API allows configured CORS origins and handles credentialed preflight requests', async () => {
+  const origin = 'http://localhost:5173'
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/auth/session`, {
+      headers: { Origin: origin },
+    })
+    assert.equal(response.headers.get('access-control-allow-origin'), origin)
+    assert.equal(response.headers.get('access-control-allow-credentials'), 'true')
+
+    const preflight = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: origin,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    })
+    assert.equal(preflight.status, 204)
+    assert.match(preflight.headers.get('access-control-allow-methods'), /POST/)
+
+    const rejectedOrigin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://untrusted.example',
+        'Access-Control-Request-Method': 'POST',
+      },
+    })
+    assert.equal(rejectedOrigin.headers.get('access-control-allow-origin'), null)
+
+    const signup = await postJson(baseUrl, '/api/auth/signup', {
+      name: 'Cross Origin Guest',
+      email: 'cross-origin@example.test',
+      password: 'Vivid!Supper2026',
+      confirmPassword: 'Vivid!Supper2026',
+      role: 'customer',
+      phone: '+1 555 555 0199',
+    })
+    assert.equal(signup.status, 201)
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'cross-origin@example.test', password: 'Vivid!Supper2026' }),
+    })
+    assert.equal(login.status, 200)
+    assert.match(login.headers.get('set-cookie'), /SameSite=None/)
+    assert.match(login.headers.get('set-cookie'), /Secure/)
+  }, createTestDatabaseName(), { corsOrigins: [origin], secureCookies: true })
 })
 
 test('default homepage banners seed once in their configured order', async () => {

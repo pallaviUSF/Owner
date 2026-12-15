@@ -1,114 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { countryCallingCodes } from './countryCallingCodes.js'
-import { FileImagePreview } from './FileImagePreview.jsx'
-import { deleteImage, uploadImage, validateImageFile, maximumImagesPerProfile } from './imageUploads.js'
-import { showToast } from './toast.js'
+import { countryCallingCodes } from '../../countryCallingCodes.js'
+import { FileImagePreview } from '../../FileImagePreview.jsx'
+import { apiFetch, apiUrl } from '../../controllers/apiController.js'
+import { deleteImage, uploadImage, validateImageFile, maximumImagesPerProfile } from '../../imageUploads.js'
+import { showToast } from '../../toast.js'
+import { blankHours, readableSchedule, scheduleForDate, timeOptions, todayString, weekDays } from '../../models/restaurantModel.js'
 import './RestaurantFeatures.css'
-
-const weekDays = [
-  ['monday', 'Monday'],
-  ['tuesday', 'Tuesday'],
-  ['wednesday', 'Wednesday'],
-  ['thursday', 'Thursday'],
-  ['friday', 'Friday'],
-  ['saturday', 'Saturday'],
-  ['sunday', 'Sunday'],
-]
-
-const blankHours = Object.fromEntries(weekDays.map(([key]) => [
-  key,
-  { open: '11:00', close: '21:00', closed: true },
-]))
-
-function todayString() {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
-
-function scheduleForDate(restaurant, date) {
-  if (!restaurant || !date) return null
-  const selectedDate = new Date(`${date}T12:00:00`)
-  if (Number.isNaN(selectedDate.getTime())) return null
-  if (restaurant.closures?.some((closure) => closure.date === date)) return { closed: true, reason: 'Closed for this date' }
-  const day = weekDays[(selectedDate.getDay() + 6) % 7][0]
-  return restaurant.hours?.[day] ?? { closed: true }
-}
-
-function readableSchedule(restaurant, date = todayString()) {
-  const schedule = scheduleForDate(restaurant, date)
-  if (!restaurant || restaurant.closures?.some((closure) => closure.date === date)) {
-    return schedule?.reason ?? 'Closed'
-  }
-  if (schedule && !schedule.closed) {
-    return `${schedule.open}–${schedule.close}${schedule.close < schedule.open ? ' (next day)' : ''}`
-  }
-  const selectedDate = new Date(`${date}T12:00:00`)
-  if (!Number.isNaN(selectedDate.getTime())) {
-    selectedDate.setDate(selectedDate.getDate() - 1)
-    const previousDate = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`
-    const previousDay = weekDays[(selectedDate.getDay() + 6) % 7][0]
-    const previousSchedule = restaurant.hours?.[previousDay]
-    if (
-      !restaurant.closures?.some((closure) => closure.date === previousDate)
-      && previousSchedule
-      && !previousSchedule.closed
-      && previousSchedule.close < previousSchedule.open
-    ) {
-      return `Open until ${previousSchedule.close} (from previous day)`
-    }
-  }
-  return schedule?.reason ?? 'Closed'
-}
-
-function timeOptions(restaurant, date) {
-  if (!restaurant || !date || restaurant.closures?.some((closure) => closure.date === date)) return []
-  const selectedDate = new Date(`${date}T12:00:00`)
-  if (Number.isNaN(selectedDate.getTime())) return []
-  const dayIndex = (selectedDate.getDay() + 6) % 7
-  const schedule = restaurant.hours?.[weekDays[dayIndex][0]]
-  const minutesFor = (time) => {
-    const [hour, minute] = time.split(':').map(Number)
-    return hour * 60 + minute
-  }
-  const slots = new Set()
-  const addRangeSlots = (start, end, selectedDayStart, selectedDayEnd) => {
-    for (let minute = start; minute + 60 <= end; minute += 60) {
-      if (minute < selectedDayStart || minute >= selectedDayEnd) continue
-      const localMinute = minute - selectedDayStart
-      slots.add(`${String(Math.floor(localMinute / 60)).padStart(2, '0')}:${String(localMinute % 60).padStart(2, '0')}`)
-    }
-  }
-  if (schedule && !schedule.closed) {
-    const open = minutesFor(schedule.open)
-    const close = minutesFor(schedule.close)
-    if (open < close) addRangeSlots(open, close, 0, 24 * 60)
-    else if (open > close) addRangeSlots(open, 24 * 60 + close, 0, 24 * 60)
-  }
-
-  const previousDate = new Date(selectedDate)
-  previousDate.setDate(previousDate.getDate() - 1)
-  const previousDateKey = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, '0')}-${String(previousDate.getDate()).padStart(2, '0')}`
-  const previousDayIndex = (dayIndex + 6) % 7
-  const previousSchedule = restaurant.hours?.[weekDays[previousDayIndex][0]]
-  if (
-    !restaurant.closures?.some((closure) => closure.date === previousDateKey)
-    && previousSchedule
-    && !previousSchedule.closed
-    && previousSchedule.close < previousSchedule.open
-  ) {
-    const opening = minutesFor(previousSchedule.open)
-    const closing = 24 * 60 + minutesFor(previousSchedule.close)
-    addRangeSlots(opening, closing, 24 * 60, 48 * 60)
-  }
-
-  const sortedSlots = [...slots].sort()
-  if (date !== todayString()) return sortedSlots
-  const now = new Date()
-  const currentMinute = now.getHours() * 60 + now.getMinutes()
-  return sortedSlots.filter((slot) => minutesFor(slot) > currentMinute)
-}
 
 function splitPhoneNumber(phone = '') {
   const matchingCode = [...countryCallingCodes]
@@ -258,7 +157,7 @@ export function RecentTableBookings() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/reservations/mine', { credentials: 'same-origin' })
+    apiFetch('/api/reservations/mine')
       .then(async (response) => {
         const contentType = response.headers.get('content-type') ?? ''
         if (!contentType.includes('application/json')) {
@@ -331,7 +230,7 @@ export function RestaurantBookingForm() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/auth/session', { credentials: 'same-origin' })
+    apiFetch('/api/auth/session')
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error ?? 'Could not check your sign-in status.')
@@ -358,7 +257,7 @@ export function RestaurantBookingForm() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/restaurants')
+    apiFetch('/api/restaurants')
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error ?? 'Could not load restaurants.')
@@ -426,10 +325,9 @@ export function RestaurantBookingForm() {
 
     setSubmitting(true)
     try {
-      const response = await fetch('/api/reservations', {
+      const response = await apiFetch('/api/reservations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
         body: JSON.stringify(payload),
       })
       const data = await response.json()
@@ -575,7 +473,7 @@ export function RestaurantDiscoveryPage() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/restaurants')
+    apiFetch('/api/restaurants')
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(data.error ?? 'Could not load restaurants.')
@@ -846,7 +744,7 @@ export function RestaurantOwnerSettings() {
 
   useEffect(() => {
     let active = true
-    fetch('/api/restaurants/mine', { credentials: 'same-origin' })
+    apiFetch('/api/restaurants/mine')
       .then(async (response) => {
         const data = await response.json()
         if (!response.ok) throw new Error(apiError(response, data, 'Could not load restaurant details.'))
@@ -1132,9 +1030,8 @@ export function RestaurantOwnerSettings() {
           photoUrls: [...chef.photoUrls, ...newPhotoUrls],
         })
       }
-      const response = await fetch('/api/restaurants/mine', {
+      const response = await apiFetch('/api/restaurants/mine', {
         method: 'PUT',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name,
@@ -1306,7 +1203,7 @@ export function RestaurantOwnerSettings() {
               <div className="restaurant-photo-list">
                 {chef.photoUrls.map((photoUrl, photoIndex) => (
                   <div className="restaurant-photo-item" key={photoUrl}>
-                    <img src={photoUrl} alt={`${chef.name || `Chef ${index + 1}`} photo ${photoIndex + 1}`} />
+                    <img src={apiUrl(photoUrl)} alt={`${chef.name || `Chef ${index + 1}`} photo ${photoIndex + 1}`} />
                     <button type="button" aria-label={`Remove photo ${photoIndex + 1} for ${chef.name || `chef ${index + 1}`}`} onClick={() => removeChefPhoto(chef.key, photoIndex, false)}>×</button>
                   </div>
                 ))}
