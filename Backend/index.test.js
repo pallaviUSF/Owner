@@ -84,7 +84,7 @@ test('shared deployment configuration resolves frontend API URLs and backend COR
     ['https://owner.example.com', 'https://preview.example.com'],
   )
   assert.deepEqual(
-    getCorsOrigins({ [frontendUrlsVariable]: 'https://owner-six-hazel.vercel.app,http://localhost:5173' }),
+    getCorsOrigins({ [frontendUrlsVariable]: 'https://owner-six-hazel.vercel.app/,http://localhost:5173' }),
     ['https://owner-six-hazel.vercel.app', 'http://localhost:5173'],
   )
 })
