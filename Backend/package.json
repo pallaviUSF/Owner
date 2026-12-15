@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env index.js",
     "seed:admin": "node --env-file-if-exists=.env seed-admin.js",
-    "test": "node --test"
+    "test": "node --test",
+    "vercel-build": "node seed-admin.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
