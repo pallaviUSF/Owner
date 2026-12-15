@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { MongoClient } from 'mongodb'
-import { createAuthServer, seedAdminAccount, seedDefaultBanners } from './index.js'
+import { createAuthServer, createVercelHandler, seedAdminAccount, seedDefaultBanners } from './index.js'
 import {
   apiBaseUrlVariable,
   buildApiUrl,
@@ -87,6 +87,28 @@ test('shared deployment configuration resolves frontend API URLs and backend COR
     getCorsOrigins({ [frontendUrlsVariable]: 'https://owner-six-hazel.vercel.app/,http://localhost:5173' }),
     ['https://owner-six-hazel.vercel.app', 'http://localhost:5173'],
   )
+})
+
+test('Vercel handler applies the configured frontend origin to CORS preflight responses', async () => {
+  const origin = 'https://owner-six-hazel.vercel.app'
+  const headers = new Map()
+  const response = {
+    statusCode: 0,
+    setHeader(name, value) {
+      headers.set(name.toLowerCase(), value)
+    },
+    end() {
+      this.ended = true
+    },
+  }
+  const handler = createVercelHandler({ [frontendUrlsVariable]: `${origin}/` })
+
+  await handler({ method: 'OPTIONS', headers: { origin } }, response)
+
+  assert.equal(response.statusCode, 204)
+  assert.equal(headers.get('access-control-allow-origin'), origin)
+  assert.equal(headers.get('access-control-allow-credentials'), 'true')
+  assert.equal(response.ended, true)
 })
 
 test('health route confirms the backend URL is reachable', async () => {

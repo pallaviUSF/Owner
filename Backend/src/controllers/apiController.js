@@ -20,7 +20,40 @@ const defaultCuisineCategories = ['Chinese', 'Italian', 'Punjabi', 'Gujarati', '
 const supportedCurrencies = new Set(['USD', 'INR', 'CAD', 'GBP', 'EUR', 'AUD'])
 const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp'])
 const supportedBannerVideoTypes = new Set(['video/mp4', 'video/webm'])
-const defaultHomepageBanners = []
+const defaultHomepageBanners = [
+  {
+    category: 'MADE WITH MASALA & MEMORIES',
+    title: 'Fresh off the flame.',
+    description: 'A little spice, a lot of heart. Find your new favorite, made fresh and shared with love.',
+    media_url: 'https://videos.pexels.com/video-files/40319717/17223355_2560_1440_30fps.mp4',
+    previous_media_url: 'https://images.pexels.com/videos/40319717/amsterdam-butter-chicken-curry-indian-cuisine-40319717.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    media_type: 'video/mp4',
+  },
+  {
+    category: 'GATHER ROUND',
+    title: 'A curry worth sharing.',
+    description: 'Slow-cooked, spice-kissed, and even better when there is room for one more.',
+    media_url: 'https://videos.pexels.com/video-files/40342175/17234172_1920_1080_30fps.mp4',
+    previous_media_url: 'https://images.pexels.com/videos/40342175/amsterdam-indian-cuisine-indian-food-40342175.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    media_type: 'video/mp4',
+  },
+  {
+    category: 'TRADITIONAL TASTE',
+    title: 'Savor every bite.',
+    description: 'Comforting favorites, bright flavors, and the kind of meal that brings everyone together.',
+    media_url: 'https://videos.pexels.com/video-files/40342178/17234178_1920_1080_30fps.mp4',
+    previous_media_url: 'https://images.pexels.com/videos/40342178/amsterdam-indian-cuisine-indian-food-40342178.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    media_type: 'video/mp4',
+  },
+  {
+    category: 'GOOD FOOD, GOOD COMPANY',
+    title: 'Colorful food, made fresh.',
+    description: 'Watch the good stuff come together, then pull up a chair and stay a while.',
+    media_url: 'https://videos.pexels.com/video-files/30044755/12888245_1080_1920_30fps.mp4',
+    previous_media_url: 'https://images.pexels.com/videos/30044755/pexels-photo-30044755.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    media_type: 'video/mp4',
+  },
+]
 
 function isCalendarDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
