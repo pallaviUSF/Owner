@@ -7,6 +7,7 @@ import {
   apiBaseUrlVariable,
   buildApiUrl,
   corsOriginsVariable,
+  frontendUrlsVariable,
   getApiBaseUrl,
   getCorsOrigins,
   localApiBaseUrl,
@@ -82,6 +83,10 @@ test('shared deployment configuration resolves frontend API URLs and backend COR
     getCorsOrigins({ [corsOriginsVariable]: 'https://owner.example.com, https://preview.example.com' }),
     ['https://owner.example.com', 'https://preview.example.com'],
   )
+  assert.deepEqual(
+    getCorsOrigins({ [frontendUrlsVariable]: 'https://owner-six-hazel.vercel.app,http://localhost:5173' }),
+    ['https://owner-six-hazel.vercel.app', 'http://localhost:5173'],
+  )
 })
 
 test('health route confirms the backend URL is reachable', async () => {
@@ -94,7 +99,7 @@ test('health route confirms the backend URL is reachable', async () => {
 })
 
 test('API allows configured CORS origins and handles credentialed preflight requests', async () => {
-  const origin = 'http://localhost:5173'
+  const origin = 'https://owner-six-hazel.vercel.app'
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/auth/session`, {
       headers: { Origin: origin },
@@ -139,7 +144,10 @@ test('API allows configured CORS origins and handles credentialed preflight requ
     assert.equal(login.status, 200)
     assert.match(login.headers.get('set-cookie'), /SameSite=None/)
     assert.match(login.headers.get('set-cookie'), /Secure/)
-  }, createTestDatabaseName(), { corsOrigins: [origin], secureCookies: true })
+  }, createTestDatabaseName(), {
+    corsOrigins: getCorsOrigins({ [frontendUrlsVariable]: origin }),
+    secureCookies: true,
+  })
 })
 
 test('default homepage banners seed once in their configured order', async () => {

@@ -7,16 +7,42 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   await startApiServer()
 }
 
-let serverPromise
+
+let serverPromise;
+
+const allowedOrigins = (process.env.FRONTEND_URLS || "")
+  .split(",")
+  .map((url) => url.trim().replace(/\/$/, ""))
+  .filter(Boolean);
 
 export default async function handler(req, res) {
+  const origin = req.headers.origin?.replace(/\/$/, "");
+
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+  );
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-Requested-With"
+  );
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+
+  if (req.method === "OPTIONS") {
+    res.statusCode = 204;
+    return res.end();
+  }
+
   try {
-    if (!serverPromise) {
-      serverPromise = (async () => {
-        await seedDefaultBanners();
-        return createAuthServer();
-      })();
-    }
+    serverPromise ??= (async () => {
+      await seedDefaultBanners();
+      return createAuthServer();
+    })();
 
     const server = await serverPromise;
 
@@ -28,7 +54,6 @@ export default async function handler(req, res) {
 
   } catch (error) {
     serverPromise = undefined;
-
     console.error("Backend Error:", error);
 
     res.statusCode = 500;
