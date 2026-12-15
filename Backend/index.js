@@ -11,21 +11,27 @@ let serverPromise
 
 export default async function handler(req, res) {
   try {
-    serverPromise ??= (async () => {
-      await seedDefaultBanners()
-      return createAuthServer()
-    })()
-
-    const server = await serverPromise
-
-    if (typeof server === 'function') {
-      return server(req, res) // Express-style app
+    if (!serverPromise) {
+      serverPromise = (async () => {
+        await seedDefaultBanners();
+        return createAuthServer();
+      })();
     }
-    server.emit('request', req, res) // Node http.Server
+
+    const server = await serverPromise;
+
+    if (typeof server === "function") {
+      return server(req, res);
+    }
+
+    return server.emit("request", req, res);
+
   } catch (error) {
-    serverPromise = undefined // retry on the next request
-    console.error(error)
-    res.statusCode = 500
-    res.end('Server error: ' + error.message)
+    serverPromise = undefined;
+
+    console.error("Backend Error:", error);
+
+    res.statusCode = 500;
+    res.end("Server error: " + error.message);
   }
 }

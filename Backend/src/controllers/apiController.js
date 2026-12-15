@@ -20,40 +20,7 @@ const defaultCuisineCategories = ['Chinese', 'Italian', 'Punjabi', 'Gujarati', '
 const supportedCurrencies = new Set(['USD', 'INR', 'CAD', 'GBP', 'EUR', 'AUD'])
 const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/svg+xml', 'image/webp'])
 const supportedBannerVideoTypes = new Set(['video/mp4', 'video/webm'])
-const defaultHomepageBanners = [
-//   {
-//     category: 'MADE WITH MASALA & MEMORIES',
-//     title: 'Fresh off the flame.',
-//     description: 'A little spice, a lot of heart. Find your new favorite, made fresh and shared with love.',
-//     media_url: 'https://videos.pexels.com/video-files/40319717/17223355_2560_1440_30fps.mp4',
-//     previous_media_url: 'https://images.pexels.com/videos/40319717/amsterdam-butter-chicken-curry-indian-cuisine-40319717.jpeg?auto=compress&cs=tinysrgb&w=1600',
-//     media_type: 'video/mp4',
-//   },
-//   {
-//     category: 'GATHER ROUND',
-//     title: 'A curry worth sharing.',
-//     description: 'Slow-cooked, spice-kissed, and even better when there is room for one more.',
-//     media_url: 'https://videos.pexels.com/video-files/40342175/17234172_1920_1080_30fps.mp4',
-//     previous_media_url: 'https://images.pexels.com/videos/40342175/amsterdam-indian-cuisine-indian-food-40342175.jpeg?auto=compress&cs=tinysrgb&w=1600',
-//     media_type: 'video/mp4',
-//   },
-//   {
-//     category: 'TRADITIONAL TASTE',
-//     title: 'Savor every bite.',
-//     description: 'Comforting favorites, bright flavors, and the kind of meal that brings everyone together.',
-//     media_url: 'https://videos.pexels.com/video-files/40342178/17234178_1920_1080_30fps.mp4',
-//     previous_media_url: 'https://images.pexels.com/videos/40342178/amsterdam-indian-cuisine-indian-food-40342178.jpeg?auto=compress&cs=tinysrgb&w=1600',
-//     media_type: 'video/mp4',
-//   },
-//   {
-//     category: 'GOOD FOOD, GOOD COMPANY',
-//     title: 'Colorful food, made fresh.',
-//     description: 'Watch the good stuff come together, then pull up a chair and stay a while.',
-//     media_url: 'https://videos.pexels.com/video-files/30044755/12888245_1080_1920_30fps.mp4',
-//     previous_media_url: 'https://images.pexels.com/videos/30044755/pexels-photo-30044755.jpeg?auto=compress&cs=tinysrgb&w=1200',
-//     media_type: 'video/mp4',
-//   },
-]
+const defaultHomepageBanners = []
 
 function isCalendarDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -398,38 +365,83 @@ async function hashPassword(password, salt = randomBytes(16)) {
   return { salt, hash: derivedKey }
 }
 
+
 export async function seedDefaultBanners(options = {}) {
-  const { mongoUri, databaseName } = getMongoConfig(options)
-  const { client, banners } = await connectMongo({ mongoUri, databaseName })
+  const { mongoUri, databaseName } = getMongoConfig(options);
+
+  // Validate default banners
+  if (
+    !Array.isArray(defaultHomepageBanners) ||
+    defaultHomepageBanners.length === 0
+  ) {
+    console.warn("No default homepage banners found.");
+    return { seeded: false, reason: "No default banners available" };
+  }
+
+  const { client, banners } = await connectMongo({
+    mongoUri,
+    databaseName,
+  });
+
   try {
-    if (await banners.estimatedDocumentCount() > 0) {
+    const existingCount = await banners.estimatedDocumentCount();
+
+    if (existingCount > 0) {
       for (const banner of defaultHomepageBanners) {
+        if (!banner.previous_media_url) continue;
+
         await banners.updateOne(
-          { created_by: 'system', media_url: banner.previous_media_url },
-          { $set: { media_url: banner.media_url, media_type: banner.media_type, updated_at: new Date() } },
-        )
+          {
+            created_by: "system",
+            media_url: banner.previous_media_url,
+          },
+          {
+            $set: {
+              media_url: banner.media_url,
+              media_type: banner.media_type,
+              updated_at: new Date(),
+            },
+          }
+        );
       }
-      return { seeded: false }
+
+      return { seeded: false };
     }
-    const now = new Date()
-    await banners.insertMany(defaultHomepageBanners.map((banner, index) => {
-      const seedBanner = { ...banner }
-      delete seedBanner.previous_media_url
-      return {
-        id: randomBytes(16).toString('hex'),
-        ...seedBanner,
-        order_index: index + 1,
-        is_active: true,
-        created_by: 'system',
-        created_at: now,
-        updated_at: now,
+
+    const now = new Date();
+
+    const seedDocuments = defaultHomepageBanners.map(
+      (banner, index) => {
+        const seedBanner = { ...banner };
+        delete seedBanner.previous_media_url;
+
+        return {
+          id: randomBytes(16).toString("hex"),
+          ...seedBanner,
+          order_index: index + 1,
+          is_active: true,
+          created_by: "system",
+          created_at: now,
+          updated_at: now,
+        };
       }
-    }))
-    return { seeded: true }
+    );
+
+    if (seedDocuments.length === 0) {
+      return { seeded: false };
+    }
+
+    await banners.insertMany(seedDocuments);
+
+    console.log(`Successfully seeded ${seedDocuments.length} banners`);
+
+    return { seeded: true };
+
   } finally {
-    await client.close()
+    await client.close();
   }
 }
+
 
 export async function seedAdminAccount(options = {}) {
   const { mongoUri, databaseName } = getMongoConfig(options)
