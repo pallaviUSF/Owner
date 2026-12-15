@@ -57,24 +57,30 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-The frontend reads `VITE_API_BASE_URL` from `frontend\.env` (locally set to
-`http://localhost:3000`) and sends API and uploaded-media requests directly to
-that backend origin. The shared environment variable names and URL handling
-live in `shared\deploymentConfig.mjs`. Verify the backend is running at
+The frontend reads `VITE_API_BASE_URL` from `frontend\.env` and sends API and
+uploaded-media requests directly to that backend origin. Set it to
+`http://localhost:3000` for local development or the backend's public URL for
+a deployed build. The shared environment variable names and URL handling live
+in `shared\deploymentConfig.mjs`. Verify the backend is running at
 `http://localhost:3000/api/health`. If health returns 200 but restaurant routes
 such as `/api/restaurants/mine` return 404, an older backend process is serving
 requests; restart it from `Backend` with `npm start`.
 
-For Vercel, add `VITE_API_BASE_URL` to the frontend project's environment
-variables and set it to the backend's public HTTPS origin (for example,
-`https://api.example.com`, without `/api`). Set `CORS_ORIGINS` on the backend
-to the exact frontend origin (for example, `https://owner-one-topaz.vercel.app`)
-and bind the backend to `0.0.0.0`. These values are configured separately in
-Vercel and the backend host; deployments do not share `.env` files. Production
-API builds fail if `VITE_API_BASE_URL` is missing rather than silently calling
-the frontend domain. Cross-origin login uses secure cookies; using frontend
-and API custom domains on the same parent domain is recommended for browsers
-that restrict third-party cookies.
+For this Vercel deployment, set `VITE_API_BASE_URL=https://owner-backend-phi.vercel.app`
+in the frontend project's Environment Variables and set
+`FRONTEND_URLS=https://owner-six-hazel.vercel.app` in the backend project's
+Environment Variables. The backend also accepts `CORS_ORIGINS` as a
+comma-separated alias; `FRONTEND_URLS` is the canonical setting. Add preview
+origins only when they should be allowed to access the API. For local setup,
+`Backend\.env` can list localhost origins in `FRONTEND_URLS` too.
+
+Vercel's project environment variables are separate: local `.env` files are
+not uploaded during deployment, so set these values in both Vercel projects
+and redeploy after changing them. Production frontend builds fail if
+`VITE_API_BASE_URL` is missing rather than silently calling the frontend
+domain. Cross-origin login uses secure cookies; using frontend and API custom
+domains on the same parent domain is recommended for browsers that restrict
+third-party cookies.
 
 Account, restaurant, table-request, and server-side session data are stored in
 MongoDB database `owner`, in the `users`, `sessions`, `restaurants`, and
