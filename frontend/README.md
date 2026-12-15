@@ -20,7 +20,9 @@ If you are developing a production application, we recommend using TypeScript wi
 The frontend groups app coordination and API access in `frontend/src/controllers`,
 route metadata in `frontend/src/routes`, access checks in
 `frontend/src/middleware`, domain data helpers in `frontend/src/models`, and
-page components in `frontend/src/views`.
+page components in `frontend/src/views`. `frontend/vercel.json` rewrites deep
+links such as `/admin/banners` to the SPA entry point so Vercel can serve them
+on direct navigation and refresh.
 
 The backend keeps the root `Backend/index.js` as its startup and compatibility
 entry point. Request handling lives in `Backend/src/controllers`, database
